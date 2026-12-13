@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import AppShell from "./components/AppShell";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
+import AnalyticsPage from "./pages/AnalyticsPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 
 export default function App() {
@@ -10,8 +11,11 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
-          <Route path="/dashboard" element={<PlaceholderPage title="Dashboard" />} />
-          <Route path="/patient-analytics" element={<PlaceholderPage title="Patient Analytics" />} />
+          <Route path="/dashboard" element={<AnalyticsPage title="Dashboard" />} />
+          <Route
+            path="/patient-analytics"
+            element={<AnalyticsPage title="Patient Analytics" compact />}
+          />
           <Route path="/readmission-prediction" element={<PlaceholderPage title="Readmission Prediction" />} />
           <Route path="/documents" element={<PlaceholderPage title="Documents" />} />
           <Route path="/ai-assistant" element={<PlaceholderPage title="AI Assistant" />} />

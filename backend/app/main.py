@@ -9,6 +9,11 @@ from jose import jwt
 from pydantic import BaseModel
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import create_engine, text
+from sqlalchemy.pool import StaticPool
+
+from app.models.analytics import AnalyticsOverviewRow, Base
+from app.schemas.analytics import AnalyticsOverviewResponse
+from app.services.analytics import get_overview
 
 
 class Settings(BaseSettings):
@@ -42,7 +47,15 @@ class LoginResponse(BaseModel):
 async def lifespan(app: FastAPI):
     settings = Settings()
     app.state.settings = settings
-    app.state.database_engine = create_engine(settings.database_url)
+    if settings.database_url.startswith("sqlite"):
+        app.state.database_engine = create_engine(
+            settings.database_url,
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
+        )
+    else:
+        app.state.database_engine = create_engine(settings.database_url)
+    Base.metadata.create_all(app.state.database_engine)
     with app.state.database_engine.connect() as connection:
         connection.execute(text("SELECT 1"))
     yield
@@ -100,3 +113,8 @@ def login(request: LoginRequest):
         token_type="bearer",
         user=user,
     )
+
+
+@app.get("/api/analytics/overview", response_model=AnalyticsOverviewResponse)
+def analytics_overview(age_band: str | None = None):
+    return get_overview(app.state.database_engine, age_band)
